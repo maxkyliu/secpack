@@ -17,9 +17,16 @@ LLM is a thin layer on top for narrative triage, not a dependency.
 |---|---|---|
 | Secrets (filename) | Git-tracked private keys, cert bundles, real `.env` files; exposure age | filename patterns |
 | Secrets (content) | **gitleaks** — API keys, tokens, high-entropy strings in code & history | gitleaks rules |
-| Dependencies | `npm audit` per Node project | live npm advisory DB |
+| Dependencies (JS) | `npm audit` per Node project | live npm advisory DB |
+| SAST | **Semgrep** — insecure code patterns (community rules) | Semgrep registry |
+| Packages + IaC | **Trivy** — OS/package vulns (incl. `composer.lock`) + IaC misconfig (Dockerfile/compose/k8s/terraform) | Trivy DB |
 | EOL / outdated | Laravel / PHP / Express / Node version age | bundled table + optional endoflife.date |
 | Web (passive) | Security headers, TLS redirect, cookie flags for a URL | n/a |
+
+Every tool degrades gracefully to an INFO notice when it is not on PATH. Trivy's JS
+vuln scan overlaps `npm audit` by design (Trivy adds non-npm ecosystems like PHP);
+Semgrep code snippets and secret values are never surfaced — findings carry rule id +
+`file:line` only.
 
 All code here is MIT and uses **no AGPL/commercial** components. gitleaks is **MIT** and
 bundled in the Docker image; it degrades gracefully to a notice if not on PATH. (TruffleHog
@@ -69,7 +76,7 @@ checks only; ask before scanning a third-party URL). No LLM is baked into the CL
 plugin *is* the LLM layer, reading the CLI's JSON.
 
 ## Roadmap
-- v0.2: gitleaks (MIT) content secret scan ✅ · Semgrep (community) + Trivy adapters next, behind one normalized schema.
+- v0.2: gitleaks (secrets) ✅ · Semgrep (SAST) ✅ · Trivy (packages + IaC) ✅ · CI workflow ✅
 - v0.3: active scanning (Nuclei/Strix/PyRIT) behind a mandatory authorization gate.
 - Claude Code plugin wrapper: a thin `SKILL.md` that runs `secpack ... --json` and narrates the verdict.
 

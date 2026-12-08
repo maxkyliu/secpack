@@ -12,6 +12,7 @@
   },
   "scripts": {
     "start": "node bin/secpack.js",
+    "test": "node --test",
     "selftest": "node bin/secpack.js scan . --format md"
   },
   "files": [

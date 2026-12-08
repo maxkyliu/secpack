@@ -5,10 +5,19 @@ import { scanSecrets } from '../checks/secrets.js';
 import { scanGitleaks } from '../checks/gitleaks.js';
 import { scanDependencies } from '../checks/dependencies.js';
 import { scanEol } from '../checks/eol.js';
+import { scanSemgrep } from '../checks/semgrep.js';
+import { scanTrivy } from '../checks/trivy.js';
 import { scanHeaders } from '../checks/headers.js';
 import { computeVerdict } from '../report/verdict.js';
 
-const REPO_CHECKS = [scanSecrets, scanGitleaks, scanDependencies, scanEol];
+const REPO_CHECKS = [
+  scanSecrets,
+  scanGitleaks,
+  scanDependencies,
+  scanEol,
+  scanSemgrep,
+  scanTrivy,
+];
 
 export function scanRepo(root) {
   const absRoot = resolve(root);
