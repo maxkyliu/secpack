@@ -12,16 +12,26 @@ LLM is a thin layer on top for narrative triage, not a dependency.
 - **LLM is optional.** `--explain` adds the trial-style prioritized verdict, either by
   calling an API you configure or by printing a prompt you paste into an agent.
 
-## v0.1 scope (trial-only, permissive licensing)
+## Scope (permissive licensing)
 | Check | What it does | Updates via |
 |---|---|---|
-| Secrets | Git-tracked private keys, cert bundles, real `.env` files; exposure age | static patterns (swap in **gitleaks**, MIT, later) |
-| Dependencies | `npm audit` per Node project | live npm advisory DB |
+| Secrets (filename) | Git-tracked private keys, cert bundles, real `.env` files; exposure age | filename patterns |
+| Secrets (content) | **gitleaks** — API keys, tokens, high-entropy strings in code & history | gitleaks rules |
+| Dependencies (JS) | `npm audit` per Node project | live npm advisory DB |
+| SAST | **Semgrep** — insecure code patterns (community rules) | Semgrep registry |
+| Packages + IaC | **Trivy** — OS/package vulns (incl. `composer.lock`) + IaC misconfig (Dockerfile/compose/k8s/terraform) | Trivy DB |
 | EOL / outdated | Laravel / PHP / Express / Node version age | bundled table + optional endoflife.date |
 | Web (passive) | Security headers, TLS redirect, cookie flags for a URL | n/a |
 
-All code here is MIT and uses **no AGPL/commercial** components. (TruffleHog is AGPL —
-deliberately excluded; gitleaks is the MIT drop-in for later.)
+Every tool degrades gracefully to an INFO notice when it is not on PATH. Trivy's JS
+vuln scan overlaps `npm audit` by design (Trivy adds non-npm ecosystems like PHP);
+Semgrep code snippets and secret values are never surfaced — findings carry rule id +
+`file:line` only.
+
+All code here is MIT and uses **no AGPL/commercial** components. gitleaks is **MIT** and
+bundled in the Docker image; it degrades gracefully to a notice if not on PATH. (TruffleHog
+is AGPL — deliberately excluded.) Secret **values are never printed** — gitleaks runs with
+`--redact` and findings reference rule id + `file:line` only.
 
 ## Install & run
 ```bash
@@ -66,7 +76,7 @@ checks only; ask before scanning a third-party URL). No LLM is baked into the CL
 plugin *is* the LLM layer, reading the CLI's JSON.
 
 ## Roadmap
-- v0.2: gitleaks (MIT) + Semgrep (community) + Trivy adapters behind one normalized schema.
+- v0.2: gitleaks (secrets) ✅ · Semgrep (SAST) ✅ · Trivy (packages + IaC) ✅ · CI workflow ✅
 - v0.3: active scanning (Nuclei/Strix/PyRIT) behind a mandatory authorization gate.
 - Claude Code plugin wrapper: a thin `SKILL.md` that runs `secpack ... --json` and narrates the verdict.
 

@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Unit tests
+        run: node --test
+
+      - name: Self-scan (dogfood secpack on its own repo)
+        # Informational: secpack scans itself. Does not fail CI on findings.
+        run: node bin/secpack.js scan . --format md || true

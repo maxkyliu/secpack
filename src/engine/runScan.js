@@ -2,12 +2,22 @@
 import { resolve } from 'node:path';
 import { discoverProjects } from './discover.js';
 import { scanSecrets } from '../checks/secrets.js';
+import { scanGitleaks } from '../checks/gitleaks.js';
 import { scanDependencies } from '../checks/dependencies.js';
 import { scanEol } from '../checks/eol.js';
+import { scanSemgrep } from '../checks/semgrep.js';
+import { scanTrivy } from '../checks/trivy.js';
 import { scanHeaders } from '../checks/headers.js';
 import { computeVerdict } from '../report/verdict.js';
 
-const REPO_CHECKS = [scanSecrets, scanDependencies, scanEol];
+const REPO_CHECKS = [
+  scanSecrets,
+  scanGitleaks,
+  scanDependencies,
+  scanEol,
+  scanSemgrep,
+  scanTrivy,
+];
 
 export function scanRepo(root) {
   const absRoot = resolve(root);
@@ -26,7 +36,7 @@ export function scanUrl(url) {
 function buildResult(target, projects, findings) {
   return Object.freeze({
     tool: 'secpack',
-    version: '0.1.0',
+    version: '0.2.0',
     target,
     generatedAt: new Date().toISOString(),
     projects,
