@@ -1,0 +1,8 @@
+{
+  "_comment": "Offline fallback EOL data. Refreshed at runtime from endoflife.date when --online is set. Update periodically or rely on --online.",
+  "_asOf": "2026-12-08",
+  "laravel": { "eolAtOrBelowMajor": 10, "latestMajor": 12, "note": "Laravel 9 security support ended 2024-02-06; 10 ended 2025-02-04." },
+  "php": { "eolAtOrBelowMinor": "8.1", "latestMinor": "8.4", "note": "PHP 8.0 EOL 2023-11-26; 8.1 EOL 2025-12-31." },
+  "express": { "outdatedBelow": "4.21.0", "latestMajor": 5, "note": "Express 4.15 dates to 2017; current 4.x is 4.21+, and 5.x is stable." },
+  "node": { "eolAtOrBelowMajor": 18, "latestLTS": 22, "note": "Node 18 reaches EOL 2025-04-30." }
+}

@@ -1,0 +1,14 @@
+{
+  "_comment": "Drop this (renamed to .claude-plugin/marketplace.json) into a marketplace repo, or host THIS repo as a marketplace, to let others install secpack. Then: `claude plugin marketplace add <git-url>` and `claude plugin install secpack@secpack-marketplace`.",
+  "name": "secpack-marketplace",
+  "owner": {
+    "name": "secpack"
+  },
+  "plugins": [
+    {
+      "name": "secpack",
+      "source": "./",
+      "description": "Security check service pack — repo & web scans with a prioritized deploy verdict."
+    }
+  ]
+}

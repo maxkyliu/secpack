@@ -1,0 +1,23 @@
+{
+  "name": "secpack",
+  "version": "0.1.0",
+  "description": "Security check service pack — deterministic repo & web posture scanner with an optional LLM verdict layer.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "secpack": "bin/secpack.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node bin/secpack.js",
+    "selftest": "node bin/secpack.js scan . --format md"
+  },
+  "files": [
+    "bin",
+    "src",
+    "data"
+  ],
+  "dependencies": {}
+}

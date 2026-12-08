@@ -1,0 +1,75 @@
+# secpack — security check service pack (core, v0.1)
+
+A deterministic security scanner for repos and web endpoints, with an **optional**
+LLM verdict layer. Finds issues without an LLM and stays current on its own; the
+LLM is a thin layer on top for narrative triage, not a dependency.
+
+## Why this shape
+- **Detection stays current without an LLM.** `npm audit` hits the live advisory DB;
+  EOL facts can refresh from endoflife.date. You only bump tool versions periodically.
+- **Deterministic & CI-friendly.** Same input → same findings, same exit code. No
+  hallucination, no API cost.
+- **LLM is optional.** `--explain` adds the trial-style prioritized verdict, either by
+  calling an API you configure or by printing a prompt you paste into an agent.
+
+## v0.1 scope (trial-only, permissive licensing)
+| Check | What it does | Updates via |
+|---|---|---|
+| Secrets | Git-tracked private keys, cert bundles, real `.env` files; exposure age | static patterns (swap in **gitleaks**, MIT, later) |
+| Dependencies | `npm audit` per Node project | live npm advisory DB |
+| EOL / outdated | Laravel / PHP / Express / Node version age | bundled table + optional endoflife.date |
+| Web (passive) | Security headers, TLS redirect, cookie flags for a URL | n/a |
+
+All code here is MIT and uses **no AGPL/commercial** components. (TruffleHog is AGPL —
+deliberately excluded; gitleaks is the MIT drop-in for later.)
+
+## Install & run
+```bash
+# Node (no deps to install)
+node bin/secpack.js scan /path/to/repo
+node bin/secpack.js scan --url https://example.com --json
+
+# Docker (bundles node+git+curl)
+docker build -t secpack .
+docker run --rm -v "$PWD:/scan" secpack scan /scan
+```
+
+Exit codes: `0` PASS · `1` REVIEW · `2` BLOCK · `3` usage error — wire straight into CI.
+
+## Optional LLM verdict
+```bash
+export SECPACK_LLM_URL=https://api.anthropic.com/v1/messages
+export SECPACK_LLM_MODEL=<a current Claude model id>
+export SECPACK_LLM_KEY=<your key>
+node bin/secpack.js scan /path/to/repo --explain
+```
+No env set → `--explain` prints the prompt for you to paste into any agent (e.g. a
+Claude Code plugin wrapper that reads secpack's JSON).
+
+## As a Claude Code plugin
+This repo is also a Claude Code plugin — the same core, with a skill + slash command on top.
+
+```
+.claude-plugin/plugin.json      # plugin manifest
+skills/secpack-scan/SKILL.md     # runs the CLI with --json, narrates the verdict
+commands/secpack.md              # /secpack <path|--url ...>
+```
+
+Install from a marketplace (rename `marketplace.example.json` → `.claude-plugin/marketplace.json` in a repo you host, or host this repo as one):
+```bash
+claude plugin marketplace add <git-url-of-this-repo>
+claude plugin install secpack@secpack-marketplace
+```
+Then in an agent: `/secpack ./my-repo` — it runs `secpack ... --json` and writes the
+prioritized verdict. The skill enforces the same authorization boundary (passive web
+checks only; ask before scanning a third-party URL). No LLM is baked into the CLI; the
+plugin *is* the LLM layer, reading the CLI's JSON.
+
+## Roadmap
+- v0.2: gitleaks (MIT) + Semgrep (community) + Trivy adapters behind one normalized schema.
+- v0.3: active scanning (Nuclei/Strix/PyRIT) behind a mandatory authorization gate.
+- Claude Code plugin wrapper: a thin `SKILL.md` that runs `secpack ... --json` and narrates the verdict.
+
+## Boundaries
+Scan only systems you own or are authorized to test. v0.1 performs **passive**
+web checks only; active/exploit scanning is intentionally not included yet.
