@@ -23,7 +23,7 @@ function parseArgs(argv) {
 }
 
 function usage() {
-  out(`secpack 0.1.0 — security check service pack
+  out(`secpack 0.2.0 — security check service pack
 
 Usage:
   secpack scan <path>        Scan a repo / monorepo on disk
