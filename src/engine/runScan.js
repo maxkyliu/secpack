@@ -8,6 +8,7 @@ import { scanEol } from '../checks/eol.js';
 import { scanSemgrep } from '../checks/semgrep.js';
 import { scanTrivy } from '../checks/trivy.js';
 import { scanHeaders } from '../checks/headers.js';
+import { scanPqc } from '../checks/pqc.js';
 import { computeVerdict } from '../report/verdict.js';
 
 const REPO_CHECKS = [
@@ -29,14 +30,14 @@ export function scanRepo(root) {
 }
 
 export function scanUrl(url) {
-  const findings = scanHeaders(url);
+  const findings = [...scanHeaders(url), ...scanPqc(url)];
   return buildResult(url, [], findings);
 }
 
 function buildResult(target, projects, findings) {
   return Object.freeze({
     tool: 'secpack',
-    version: '0.2.0',
+    version: '0.2.1',
     target,
     generatedAt: new Date().toISOString(),
     projects,

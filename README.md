@@ -22,6 +22,7 @@ LLM is a thin layer on top for narrative triage, not a dependency.
 | Packages + IaC | **Trivy** — OS/package vulns (incl. `composer.lock`) + IaC misconfig (Dockerfile/compose/k8s/terraform) | Trivy DB |
 | EOL / outdated | Laravel / PHP / Express / Node version age | bundled table + optional endoflife.date |
 | Web (passive) | Security headers, TLS redirect, cookie flags for a URL | n/a |
+| PQC readiness (passive) | Negotiated TLS 1.3 key-exchange group: PQC-hybrid vs classical (advisory) | openssl ≥ 3.5 |
 
 Every tool degrades gracefully to an INFO notice when it is not on PATH. Trivy's JS
 vuln scan overlaps `npm audit` by design (Trivy adds non-npm ecosystems like PHP);
@@ -77,7 +78,9 @@ plugin *is* the LLM layer, reading the CLI's JSON.
 
 ## Roadmap
 - v0.2: gitleaks (secrets) ✅ · Semgrep (SAST) ✅ · Trivy (packages + IaC) ✅ · CI workflow ✅
-- v0.3: active scanning (Nuclei/Strix/PyRIT) behind a mandatory authorization gate.
+- v0.2.x: passive TLS **PQC-readiness** check ✅ (see `docs/v0.4-pqc-readiness-proposal.md`)
+- v0.3: active scanning (Nuclei/Strix/PyRIT) behind a mandatory authorization gate — deferred (`docs/v0.3-active-scanning-proposal.md`).
+- v0.4: fuller PQC crypto-inventory (CBOM-lite, crypto-EOL) — deferred.
 - Claude Code plugin wrapper: a thin `SKILL.md` that runs `secpack ... --json` and narrates the verdict.
 
 ## Boundaries
